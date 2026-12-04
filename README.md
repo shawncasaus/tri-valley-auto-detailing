@@ -1,38 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tri-Valley Auto Detailing
 
-## Getting Started
+Marketing site for Tri-Valley Auto Detailing, an auto detailing business serving Livermore, Pleasanton, Dublin and San Ramon.
 
-First, run the development server:
+**Live site:** https://www.trivalleyautodetailing.com
+
+## Stack
+
+- [Next.js 15](https://nextjs.org) (App Router) + React 19 + TypeScript
+- [Tailwind CSS 4](https://tailwindcss.com)
+- [Framer Motion](https://motion.dev) for animation, [Lenis](https://github.com/darkroomengineering/lenis) for smooth scrolling
+- [SendGrid](https://sendgrid.com) for contact form emails
+- Hosted on [Vercel](https://vercel.com)
+
+## Getting started
+
+Requires Node.js 22.
 
 ```bash
+npm install
+cp env.example .env.local   # then fill in the values
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script | What it does |
+|---|---|
+| `npm run dev` | Dev server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | ESLint |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variables
 
-## Learn More
+| Variable | Required | Purpose |
+|---|---|---|
+| `SENDGRID_API_KEY` | Yes | SendGrid API key with Mail Send permission |
+| `BUSINESS_EMAIL` | Yes | Where contact form submissions are sent |
+| `FROM_EMAIL` | Yes | Sender address; must be verified in SendGrid |
 
-To learn more about Next.js, take a look at the following resources:
+The site builds without these, but the contact form returns an error until they're set. See [EMAIL_SETUP.md](EMAIL_SETUP.md) for SendGrid setup.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> **Heads up:** `npm run dev` with real values in `.env.local` sends real emails when you submit the contact form.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project layout
 
-## Deploy on Vercel
+```
+src/
+  app/
+    page.tsx              Home: hero, services, reviews, contact form
+    about/                About page
+    gallery/              Gallery page
+    api/contact/route.ts  Contact form endpoint
+    layout.tsx            Site metadata, structured data, header/footer
+    sitemap.ts, robots.ts SEO
+  components/             UI sections and cards
+  lib/
+    sendgrid.ts           Email sending
+    emailTemplates.ts     Business notification + customer confirmation emails
+public/
+  images/, media/         Photos and background videos
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Contact form
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`POST /api/contact` validates the submission, then sends two emails in parallel: a notification to `BUSINESS_EMAIL` and a confirmation to the customer.
 
-### What? You expected More than the default NEXT template? Then get off my github you weirdo....
+Spam protection:
+
+- **Honeypot:** a hidden `website` field. Submissions that fill it get a fake success response and nothing is sent.
+- **Minimum fill time:** submissions under 3 seconds after the form loads are treated the same way.
+- **Rate limit:** 5 per IP per 10 minutes. This is in-memory, so on Vercel it's per serverless instance. For a hard global limit, add a Vercel Firewall rate-limit rule on `/api/contact`.
+
+User input is HTML-escaped before it goes into email templates.
+
+## Media
+
+Keep files in `public/` small. They're served as-is, or through `next/image`.
+
+- **Photos:** max 2400px on the long edge, JPEG around quality 80. Render with `next/image`.
+- **Videos:** H.264 MP4, no audio, `+faststart`. Example:
+
+  ```bash
+  ffmpeg -i input.mp4 -vf "scale=720:-2" -c:v libx264 -preset slow -crf 28 \
+    -pix_fmt yuv420p -an -movflags +faststart output.mp4
+  ```
+
+  Give each video a `poster` frame, and lazy-load anything below the fold (see `Reviews.tsx`).
+
+## Deployment
+
+Vercel's GitHub integration deploys automatically:
+
+- Pushes to `main` go to production.
+- Pull requests get a preview deployment.
+
+Set the environment variables above in **Vercel → Project → Settings → Environment Variables**.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every pull request and every push to `main`:
+
+1. `npm ci`
+2. Lint
+3. `npm audit` (fails on high-severity production vulnerabilities)
+4. Production build
