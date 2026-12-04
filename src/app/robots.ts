@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: '/api/',
     },
-    sitemap: 'https://trivalleyautodetailing.com/sitemap.xml',
+    sitemap: 'https://www.trivalleyautodetailing.com/sitemap.xml',
   }
 }

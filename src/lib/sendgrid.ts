@@ -6,6 +6,15 @@ if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
 }
 
+// The sender must be an address verified in SendGrid, so there is no safe
+// default: fail loudly if it isn't configured.
+function getFromEmail(): string {
+  if (!process.env.FROM_EMAIL) {
+    throw new Error('FROM_EMAIL not configured');
+  }
+  return process.env.FROM_EMAIL;
+}
+
 export interface EmailData {
   firstName: string;
   lastName: string;
@@ -48,7 +57,7 @@ export async function sendBusinessNotification(formData: EmailData): Promise<Sen
     const msg = {
       to: process.env.BUSINESS_EMAIL,
       from: {
-        email: process.env.FROM_EMAIL || 'noreply@tri-valley-auto-detailing.com',
+        email: getFromEmail(),
         name: 'Tri-Valley Auto Detailing'
       },
       replyTo: formData.email,
@@ -87,7 +96,7 @@ export async function sendCustomerConfirmation(formData: EmailData): Promise<Sen
     const msg = {
       to: formData.email,
       from: {
-        email: process.env.FROM_EMAIL || 'noreply@tri-valley-auto-detailing.com',
+        email: getFromEmail(),
         name: 'Tri-Valley Auto Detailing'
       },
       subject: template.subject,

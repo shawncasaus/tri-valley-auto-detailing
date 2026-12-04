@@ -167,18 +167,12 @@ export async function POST(request: NextRequest) {
       availability,
     };
 
-    // Log the submission for debugging
-    console.log('Contact form submission:', {
+    // Log that a submission arrived, without customer personal details.
+    // The full submission is in the business notification email.
+    console.log('Contact form submission received:', {
       timestamp: new Date().toISOString(),
-      customerInfo: {
-        name: `${formData.firstName} ${formData.lastName}`,
-        email: formData.email,
-        phone: formData.phone || 'Not provided',
-        location: `${formData.street}, ${formData.city}, ${formData.state} ${formData.zip}`,
-        vehicle: formData.vehicle || 'Not specified',
-        description: formData.description,
-        availability: formData.availability
-      }
+      hasPhone: Boolean(formData.phone),
+      availabilitySlots: formData.availability?.length ?? 0,
     });
 
     // Send emails via SendGrid
