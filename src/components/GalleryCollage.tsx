@@ -25,12 +25,12 @@ export default function GalleryCollage() {
             heightRatio: 0.66,
         },
         // {
-        //   imageUrl: "/images/collage-photos/img5.png",
+        //   imageUrl: "/images/collage-photos/img5.jpg",
         //   description: "Refined interior and exterior with stage 2 polish.",
         //   heightRatio: 0.66,
         // },
         {
-            imageUrl: "/images/collage-photos/img7.png",
+            imageUrl: "/images/collage-photos/img7.jpg",
             description: "This is a side by side of the cleaning of the carpet in a BMW before and after.",
             heightRatio: 0.66,
         },

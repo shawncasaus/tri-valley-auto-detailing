@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+
 const reviews = [
   {
     name: "Scott Kavanagh",
@@ -24,6 +26,31 @@ const reviews = [
 ];
 
 export default function Reviews() {
+  // The video is below the fold: only start downloading it when the section
+  // is about to scroll into view.
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [loadVideo, setLoadVideo] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (!("IntersectionObserver" in window)) {
+      setLoadVideo(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
       id="reviews"
@@ -33,14 +60,16 @@ export default function Reviews() {
         <div className="w-full md:w-1/2 flex justify-start">
           <div className="md:sticky top-28 self-start w-full h-full">
             <video
+              ref={videoRef}
               autoPlay
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
+              poster="/media/reviews-poster.webp"
+              src={loadVideo ? "/media/reviews-loop-compressed.mp4" : undefined}
               className="rounded-xl aspect-[9/16] w-full object-cover"
             >
-                     <source src="/media/reviews-loop-compressed.mp4" type="video/mp4" />
               Your browser does not support the video tag.
             </video>
           </div>
