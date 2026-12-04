@@ -1,5 +1,24 @@
 import { EmailData } from './sendgrid';
 
+// Escape user-supplied text before inserting it into HTML emails, so form
+// submissions can't inject links or markup into emails we send.
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function esc(formData: EmailData): EmailData {
+  const out = { ...formData } as Record<string, unknown>;
+  for (const [key, value] of Object.entries(out)) {
+    if (typeof value === 'string') out[key] = escapeHtml(value);
+  }
+  return out as unknown as EmailData;
+}
+
 // Email templates for contact form submissions
 export const emailTemplates = {
   // Email sent to business owner when someone submits contact form
@@ -17,27 +36,27 @@ export const emailTemplates = {
           
           <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
             <h3 style="color: #1c3d2b; margin-top: 0;">Contact Details</h3>
-            <p><strong>Name:</strong> ${formData.firstName} ${formData.lastName}</p>
-            <p><strong>Email:</strong> <a href="mailto:${formData.email}" style="color: #daaa39;">${formData.email}</a></p>
-            <p><strong>Phone:</strong> ${formData.phone || 'Not provided'}</p>
+            <p><strong>Name:</strong> ${esc(formData).firstName} ${esc(formData).lastName}</p>
+            <p><strong>Email:</strong> <a href="mailto:${esc(formData).email}" style="color: #daaa39;">${esc(formData).email}</a></p>
+            <p><strong>Phone:</strong> ${esc(formData).phone || 'Not provided'}</p>
           </div>
           
           <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
             <h3 style="color: #1c3d2b; margin-top: 0;">Service Location</h3>
-            <p><strong>Address:</strong> ${formData.street}</p>
-            <p><strong>City:</strong> ${formData.city}, ${formData.state} ${formData.zip}</p>
+            <p><strong>Address:</strong> ${esc(formData).street}</p>
+            <p><strong>City:</strong> ${esc(formData).city}, ${esc(formData).state} ${esc(formData).zip}</p>
           </div>
           
           <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
             <h3 style="color: #1c3d2b; margin-top: 0;">Vehicle Information</h3>
-            <p><strong>Vehicle:</strong> ${formData.vehicle || 'Not specified'}</p>
+            <p><strong>Vehicle:</strong> ${esc(formData).vehicle || 'Not specified'}</p>
           </div>
           
           ${formData.availability && formData.availability.length > 0 ? `
           <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
             <h3 style="color: #1c3d2b; margin-top: 0;">Availability</h3>
             ${formData.availability.map((slot) => 
-              `<p><strong>${slot.day}:</strong> ${slot.start} - ${slot.end}</p>`
+              `<p><strong>${escapeHtml(slot.day)}:</strong> ${escapeHtml(slot.start)} - ${escapeHtml(slot.end)}</p>`
             ).join('')}
           </div>
           ` : ''}
@@ -45,12 +64,12 @@ export const emailTemplates = {
           <div style="background: white; padding: 15px; border-radius: 8px;">
             <h3 style="color: #1c3d2b; margin-top: 0;">Service Description</h3>
             <p style="background: #f5f5f5; padding: 10px; border-radius: 5px; border-left: 4px solid #daaa39;">
-              ${formData.description}
+              ${esc(formData).description}
             </p>
           </div>
           
           <div style="margin-top: 20px; text-align: center;">
-            <a href="mailto:${formData.email}" 
+            <a href="mailto:${esc(formData).email}" 
                style="background: #1c3d2b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
               Reply to Customer
             </a>
@@ -100,7 +119,7 @@ Reply to: ${formData.email}
         </div>
         
         <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px;">
-          <p style="font-size: 18px; color: #1c3d2b; margin-top: 0;">Hi ${formData.firstName},</p>
+          <p style="font-size: 18px; color: #1c3d2b; margin-top: 0;">Hi ${esc(formData).firstName},</p>
           
           <p style="font-size: 16px; line-height: 1.6; color: #333;">
             Thank you for reaching out to Tri-Valley Auto Detailing! We've received your inquiry and will get back to you within 24 hours.
@@ -118,22 +137,22 @@ Reply to: ${formData.email}
           
           <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
             <h3 style="color: #1c3d2b; margin-top: 0;">Your Service Request</h3>
-            <p style="color: #333; margin-bottom: 10px;"><strong>Vehicle:</strong> ${formData.vehicle || 'Not specified'}</p>
-            <p style="color: #333; margin-bottom: 10px;"><strong>Location:</strong> ${formData.city}, ${formData.state}</p>
+            <p style="color: #333; margin-bottom: 10px;"><strong>Vehicle:</strong> ${esc(formData).vehicle || 'Not specified'}</p>
+            <p style="color: #333; margin-bottom: 10px;"><strong>Location:</strong> ${esc(formData).city}, ${esc(formData).state}</p>
             <p style="color: #333; margin-bottom: 0;"><strong>Service Description:</strong></p>
             <p style="background: #f5f5f5; padding: 10px; border-radius: 5px; margin-top: 5px; color: #333;">
-              ${formData.description}
+              ${esc(formData).description}
             </p>
           </div>
           
           <div style="text-align: center; margin: 30px 0;">
             <p style="color: #666; font-size: 14px;">
-              Questions? Call us at <strong>(555) 123-4567</strong> or reply to this email.
+              Questions? Call us at <a href="tel:+19252626058" style="color: #1c3d2b;"><strong>(925) 262-6058</strong></a> or reply to this email.
             </p>
           </div>
           
           <div style="text-align: center;">
-            <a href="https://your-website.com/gallery" 
+            <a href="https://www.trivalleyautodetailing.com/gallery" 
                style="background: #daaa39; color: #1c3d2b; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">
               View Our Gallery
             </a>
@@ -163,7 +182,7 @@ Vehicle: ${formData.vehicle || 'Not specified'}
 Location: ${formData.city}, ${formData.state}
 Service Description: ${formData.description}
 
-Questions? Call us at (555) 123-4567 or reply to this email.
+Questions? Call us at (925) 262-6058 or reply to this email.
 
 Tri-Valley Auto Detailing | Professional Auto Detailing Services
     `

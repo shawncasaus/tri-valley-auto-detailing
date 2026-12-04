@@ -1,0 +1,14 @@
+{
+  "name": "Tri-Valley Auto Detailing",
+  "short_name": "TV Detailing",
+  "description": "Professional auto detailing services in the Tri-Valley area.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#1c3d2b",
+  "icons": [
+    { "src": "/favicon-16x16.png", "sizes": "16x16", "type": "image/png" },
+    { "src": "/favicon-32x32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
