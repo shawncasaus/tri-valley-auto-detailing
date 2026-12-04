@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 
 export default function ContactForm() {
@@ -22,6 +22,12 @@ export default function ContactForm() {
     start: string;
     end: string;
   };
+
+  // Spam protection: a hidden honeypot field plus the time the form was
+  // first shown. The API rejects submissions that fill the honeypot or that
+  // arrive too quickly to have come from a person.
+  const [honeypot, setHoneypot] = useState("");
+  const startedAt = useRef(Date.now());
 
   const [status, setStatus] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -54,7 +60,12 @@ export default function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, availability }),
+        body: JSON.stringify({
+          ...form,
+          availability,
+          website: honeypot,
+          startedAt: startedAt.current,
+        }),
       });
 
       const data = await res.json();
@@ -75,6 +86,7 @@ export default function ContactForm() {
           description: "",
         });
         setAvailability([{ day: "", start: "", end: "" }]); // Reset to default slot
+        startedAt.current = Date.now();
       } else {
         setStatus(data.error || "Failed to send message. Please try again.");
       }
@@ -118,6 +130,23 @@ export default function ContactForm() {
             <h2 id="contact-heading" className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-bold text-center text-primary mb-3 sm:mb-4">
               Get In Touch
             </h2>
+            {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
+            <div
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}
+            >
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="firstName" className="sr-only">First Name</label>
