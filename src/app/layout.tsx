@@ -5,7 +5,6 @@ import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import GlobalErrorHandler from "@/components/GlobalErrorHandler";
-import PerformanceMonitor from "@/components/PerformanceMonitor";
 
 export const metadata: Metadata = {
   title: {
@@ -37,14 +36,14 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL("https://trivalleyautodetailing.com"),
+  metadataBase: new URL("https://www.trivalleyautodetailing.com"),
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://trivalleyautodetailing.com",
+    url: "https://www.trivalleyautodetailing.com",
     siteName: "Tri-Valley Auto Detailing",
     title: "Tri-Valley Auto Detailing | Premium Car Detailing Services",
     description: "Professional auto detailing services in the Tri-Valley area. Paint correction, ceramic coating, interior detailing, and more. Book your detail today!",
@@ -104,9 +103,9 @@ export default function RootLayout({
               "@type": "AutomotiveRepairShop",
               "name": "Tri-Valley Auto Detailing",
               "description": "Professional auto detailing services specializing in paint correction, ceramic coating, and premium vehicle restoration.",
-              "url": "https://trivalleyautodetailing.com",
-              "logo": "https://trivalleyautodetailing.com/logo.png",
-              "image": "https://trivalleyautodetailing.com/images/showcase.jpg",
+              "url": "https://www.trivalleyautodetailing.com",
+              "logo": "https://www.trivalleyautodetailing.com/logo.png",
+              "image": "https://www.trivalleyautodetailing.com/images/showcase.jpg",
               "telephone": "+1-925-262-6058",
               "email": "info@trivalleyautodetailing.com", // Replace with actual email
               "address": {
@@ -180,7 +179,6 @@ export default function RootLayout({
           <body className="bg-white text-black">
             <SmoothScroll />
             <GlobalErrorHandler />
-            <PerformanceMonitor />
         
         {/* Skip to main content link for keyboard users */}
         <a 
