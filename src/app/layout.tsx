@@ -1,10 +1,17 @@
-import type { Metadata } from "next";
+/**
+ * Root layout: site-wide metadata, structured data for search engines, and the
+ * header/footer shell shared by every page.
+ */
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import GlobalErrorHandler from "@/components/GlobalErrorHandler";
+
+export const viewport: Viewport = {
+  themeColor: "#1c3d2b",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -73,9 +80,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "your-google-verification-code", // Replace with actual verification code
-  },
 };
 
 export default function RootLayout({
@@ -91,10 +95,6 @@ export default function RootLayout({
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
         <link rel="manifest" href="/site.webmanifest" />
-        <meta name="theme-color" content="#1a1a1a" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        
-        {/* Structured Data */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -107,7 +107,7 @@ export default function RootLayout({
               "logo": "https://www.trivalleyautodetailing.com/logo.png",
               "image": "https://www.trivalleyautodetailing.com/images/showcase.jpg",
               "telephone": "+1-925-262-6058",
-              "email": "info@trivalleyautodetailing.com", // Replace with actual email
+              "email": "info@trivalleyautodetailing.com",
               "address": {
                 "@type": "PostalAddress",
                 "addressLocality": "Tri-Valley Area",
@@ -176,18 +176,14 @@ export default function RootLayout({
           }}
         />
       </head>
-          <body className="bg-white text-black">
-            <SmoothScroll />
-            <GlobalErrorHandler />
-        
-        {/* Skip to main content link for keyboard users */}
-        <a 
-          href="#main-content" 
+      <body className="bg-white text-black">
+        <SmoothScroll />
+        <a
+          href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-white px-4 py-2 rounded-lg z-50 focus:outline-none focus:ring-2 focus:ring-white"
         >
           Skip to main content
         </a>
-        
         <ErrorBoundary>
           <Header />
           <main id="main-content">

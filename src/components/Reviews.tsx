@@ -1,8 +1,12 @@
 "use client";
 
+/**
+ * Home page reviews section: a looping video beside a list of customer
+ * reviews and a link to the full Google reviews page.
+ */
 import { useEffect, useRef, useState } from "react";
 
-const reviews = [
+const REVIEWS = [
   {
     name: "Scott Kavanagh",
     text: `Awesome service, I would absolutely use them again... The cleanup went great and all spots were removed!`,
@@ -25,9 +29,13 @@ const reviews = [
   },
 ];
 
+const HEADING_CLASSES = "text-[10vw] sm:text-6xl md:text-7xl font-bold text-primary leading-tight";
+
+/**
+ * The video sits below the fold, so its source is only attached once the
+ * section comes within 400px of the viewport.
+ */
 export default function Reviews() {
-  // The video is below the fold: only start downloading it when the section
-  // is about to scroll into view.
   const videoRef = useRef<HTMLVideoElement>(null);
   const [loadVideo, setLoadVideo] = useState(false);
 
@@ -54,11 +62,11 @@ export default function Reviews() {
   return (
     <section
       id="reviews"
-      className="py-16 bg-gray-50 px-4 sm:px-8 mx-auto overflow-hidden"
+      className="py-16 bg-gray-50 px-4 sm:px-8 overflow-hidden"
     >
-      <div className="flex flex-col md:flex-row gap-6 w-full max-w-[1600px] mx-auto">
-        <div className="w-full md:w-1/2 flex justify-start">
-          <div className="md:sticky top-28 self-start w-full h-full">
+      <div className="flex flex-col md:flex-row gap-6 lg:gap-10 w-full max-w-[1600px] mx-auto">
+        <div className="w-full md:w-1/2 flex justify-center md:items-start">
+          <div className="md:sticky md:top-28 w-full md:w-auto">
             <video
               ref={videoRef}
               autoPlay
@@ -68,28 +76,24 @@ export default function Reviews() {
               preload="none"
               poster="/media/reviews-poster.webp"
               src={loadVideo ? "/media/reviews-loop-compressed.mp4" : undefined}
-              className="rounded-xl aspect-[9/16] w-full object-cover"
-            >
-              Your browser does not support the video tag.
-            </video>
+              className="rounded-xl aspect-[9/16] w-full object-cover md:w-auto md:h-[calc(100svh-9rem)] md:max-w-full"
+            />
           </div>
         </div>
 
         <div className="w-full md:w-1/2 flex flex-col justify-start">
-          <h3 className="text-right sm:text-right text-[10vw] sm:text-6xl md:text-7xl font-bold text-primary leading-tight">
-            WHAT PEOPLE
-          </h3>
-          <h3 className="text-right sm:text-right text-[10vw] sm:text-6xl md:text-7xl font-bold mb-8 text-primary leading-tight">
-            ARE SAYING
-          </h3>
-          <div className="space-y-6 pr-2">
-            {reviews.map((r, idx) => (
+          <h2 className="text-right mb-8">
+            <span className={`block ${HEADING_CLASSES}`}>WHAT PEOPLE</span>
+            <span className={`block ${HEADING_CLASSES}`}>ARE SAYING</span>
+          </h2>
+          <div className="space-y-6">
+            {REVIEWS.map((r) => (
               <div
-                key={idx}
-                className="bg-white p-6 rounded-xl shadow-md text-left transition transform hover:scale-105 hover:shadow-xl hover:z-10"
+                key={r.name}
+                className="bg-white p-5 sm:p-6 rounded-xl shadow-md text-left transition hover:scale-[1.02] hover:shadow-xl"
               >
-                <p className="text-xl text-gray-700 italic mb-2">{r.text}</p>
-                <p className="text-2xl font-semibold text-secondary">
+                <p className="text-lg sm:text-xl text-gray-700 italic mb-2">{r.text}</p>
+                <p className="text-xl sm:text-2xl font-semibold text-secondary">
                   — {r.name}
                 </p>
               </div>
@@ -100,7 +104,7 @@ export default function Reviews() {
               href="https://share.google/N22GuA5GCeECgJqfC"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block px-8 py-4 text-lg font-semibold text-white bg-primary rounded-xl shadow-lg hover:bg-primary/90 hover:scale-105 transition-transform duration-300"
+              className="inline-block px-8 py-4 text-lg font-semibold text-white bg-primary rounded-xl shadow-lg hover:bg-primary/90 hover:scale-105 transition duration-300"
             >
               Read More Reviews →
             </a>

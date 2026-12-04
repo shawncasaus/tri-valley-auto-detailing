@@ -1,3 +1,6 @@
+/**
+ * Section heading with an optional accent subtitle.
+ */
 type SectionTitleProps = {
   title: string;
   subtitle?: string;
