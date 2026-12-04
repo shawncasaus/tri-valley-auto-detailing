@@ -84,6 +84,7 @@ export default function Hero() {
         loop
         playsInline
         preload="metadata"
+        poster="/media/hero-poster.webp"
         className="absolute inset-0 w-full h-full object-cover opacity-80"
       >
                <source src="/media/hero-loop-compressed.mp4" type="video/mp4" />
