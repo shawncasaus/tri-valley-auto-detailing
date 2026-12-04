@@ -1,3 +1,6 @@
+/**
+ * About page metadata. Lives in a layout because the page itself is a client component.
+ */
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {

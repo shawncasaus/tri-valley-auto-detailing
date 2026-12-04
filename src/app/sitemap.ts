@@ -1,3 +1,6 @@
+/**
+ * sitemap.xml for search engines.
+ */
 import { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {

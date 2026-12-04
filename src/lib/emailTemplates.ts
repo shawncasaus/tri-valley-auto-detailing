@@ -1,8 +1,13 @@
+/**
+ * HTML and plain-text email templates for contact form submissions.
+ *
+ * All user-supplied values are HTML-escaped in the HTML versions so a
+ * submission can't inject links or markup into emails we send.
+ */
 import { EmailData } from './sendgrid';
 
-// Escape user-supplied text before inserting it into HTML emails, so form
-// submissions can't inject links or markup into emails we send.
-export function escapeHtml(value: string): string {
+/** Escapes the five HTML-significant characters. */
+function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -11,6 +16,7 @@ export function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;');
 }
 
+/** Returns a copy of the form data with every string field HTML-escaped. */
 function esc(formData: EmailData): EmailData {
   const out = { ...formData } as Record<string, unknown>;
   for (const [key, value] of Object.entries(out)) {
@@ -19,9 +25,8 @@ function esc(formData: EmailData): EmailData {
   return out as unknown as EmailData;
 }
 
-// Email templates for contact form submissions
 export const emailTemplates = {
-  // Email sent to business owner when someone submits contact form
+  /** Sent to the business owner with the full submission. */
   businessNotification: (formData: EmailData) => ({
     subject: `New Contact Form Submission - ${formData.firstName} ${formData.lastName}`,
     html: `
@@ -108,7 +113,7 @@ Reply to: ${formData.email}
     `
   }),
 
-  // Email sent to customer as confirmation
+  /** Sent to the customer to confirm their request was received. */
   customerConfirmation: (formData: EmailData) => ({
     subject: `Thank you for contacting Tri-Valley Auto Detailing!`,
     html: `

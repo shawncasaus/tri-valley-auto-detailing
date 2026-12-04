@@ -1,3 +1,6 @@
+/**
+ * Gallery page: featured project plus the full photo collection.
+ */
 import type { Metadata } from "next";
 import GalleryShowcase from "@/components/GalleryShowcase";
 import GalleryCollage from "@/components/GalleryCollage";
@@ -35,14 +38,9 @@ export const metadata: Metadata = {
 
 export default function GalleryPage() {
   return (
-    <div className="bg-white">
-      <section className="py-16 px-4 sm:px-8">
-        <div className="mt-16">
-          <GalleryShowcase />
-        </div>
-
-        <GalleryCollage />
-      </section>
+    <div className="bg-white px-4 sm:px-8 pt-28 sm:pt-32">
+      <GalleryShowcase />
+      <GalleryCollage />
     </div>
   );
 }

@@ -1,7 +1,10 @@
 "use client";
 
-import { useEffect } from 'react';
-import ErrorPage from '@/components/ErrorPage';
+/**
+ * Route-level error boundary used by Next.js when a page throws during render.
+ */
+import { useEffect } from "react";
+import ErrorPage from "@/components/ErrorPage";
 
 export default function Error({
   error,
@@ -11,9 +14,8 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service
-    console.error('Next.js Error Boundary caught an error:', error);
+    console.error("Page error:", error);
   }, [error]);
 
-  return <ErrorPage error={error} resetError={reset} />;
+  return <ErrorPage resetError={reset} />;
 }

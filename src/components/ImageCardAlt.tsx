@@ -1,93 +1,63 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+/**
+ * A photo card whose caption slides up from the bottom when tapped, clicked or
+ * activated with the keyboard.
+ */
+import { useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
 type ImageCardAltProps = {
   description: string;
   imageUrl: string;
-  width?: string;
-  rounded?: string;
   heightRatio?: number;
   isTall?: boolean;
+  sizes?: string;
 };
 
 export default function ImageCardAlt({
   description,
   imageUrl,
-  width = "w-full",
-  rounded = "",
   heightRatio = 0.66,
   isTall = false,
+  sizes = "(max-width: 768px) 100vw, 33vw",
 }: ImageCardAltProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<string>("auto");
-  const [isClicked, setIsClicked] = useState(false);
-
-  // effective ratio: double when tall
-  const effectiveRatio = useMemo(
-    () => heightRatio * (isTall ? 2 : 1),
-    [heightRatio, isTall],
-  );
-
-  useEffect(() => {
-    const updateHeight = () => {
-      if (cardRef.current) {
-        const w = cardRef.current.offsetWidth;
-        setHeight(`${w * effectiveRatio}px`);
-      }
-    };
-
-    updateHeight();
-
-    const resizeObserver = new ResizeObserver(updateHeight);
-    if (cardRef.current) resizeObserver.observe(cardRef.current);
-
-    return () => resizeObserver.disconnect();
-  }, [effectiveRatio]);
-
-  const handleClick = () => {
-    setIsClicked((prev) => !prev);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleClick();
-    }
-  };
+  const [isOpen, setIsOpen] = useState(false);
+  const ratio = heightRatio * (isTall ? 2 : 1);
 
   return (
     <div
-      ref={cardRef}
       tabIndex={0}
-      role="img"
+      role="button"
       aria-label={`Auto detailing work image: ${description}`}
-      className={`relative ${width} ${rounded} shadow-md overflow-hidden group outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2`}
-      style={{ height }}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
+      aria-expanded={isOpen}
+      className="relative w-full rounded-xl shadow-md overflow-hidden cursor-pointer outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+      style={{ aspectRatio: `1 / ${ratio}` }}
+      onClick={() => setIsOpen((open) => !open)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setIsOpen((open) => !open);
+        }
+      }}
     >
       <Image
         src={imageUrl}
         alt={`Auto detailing work showing ${description.toLowerCase()}`}
         fill
-        loading="lazy"
         className="object-cover"
-        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        sizes={sizes}
       />
 
       <motion.div
         initial={{ y: "100%" }}
-        animate={{ 
-          y: isClicked ? "0%" : "100%"
-        }}
+        animate={{ y: isOpen ? "0%" : "100%" }}
         transition={{ type: "tween", ease: "easeOut", duration: 0.4 }}
-        className="absolute left-0 bottom-0 w-full h-1/3 bg-black/60 bg-opacity-90 text-white px-4 py-3 flex flex-col justify-center text-start z-20"
-        aria-hidden="true"
+        className="absolute left-0 bottom-0 w-full min-h-[33%] max-h-full overflow-y-auto bg-black/70 text-white px-4 py-3 flex flex-col justify-center text-start z-20"
+        aria-hidden={!isOpen}
       >
-        <p className="text-sm mt-1">{description}</p>
+        <p className="text-sm">{description}</p>
       </motion.div>
     </div>
   );

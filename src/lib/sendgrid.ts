@@ -1,18 +1,14 @@
-import sgMail from '@sendgrid/mail';
+/**
+ * SendGrid email delivery for contact form submissions.
+ *
+ * Requires SENDGRID_API_KEY, BUSINESS_EMAIL and FROM_EMAIL. FROM_EMAIL must be
+ * a sender verified in SendGrid, so there is deliberately no fallback.
+ */
+import sgMail, { MailDataRequired } from '@sendgrid/mail';
 import { emailTemplates } from './emailTemplates';
 
-// Initialize SendGrid with API key from environment variables
 if (process.env.SENDGRID_API_KEY) {
   sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-}
-
-// The sender must be an address verified in SendGrid, so there is no safe
-// default: fail loudly if it isn't configured.
-function getFromEmail(): string {
-  if (!process.env.FROM_EMAIL) {
-    throw new Error('FROM_EMAIL not configured');
-  }
-  return process.env.FROM_EMAIL;
 }
 
 export interface EmailData {
@@ -33,114 +29,75 @@ export interface EmailData {
   }>;
 }
 
-export interface SendEmailResult {
+interface SendEmailResult {
   success: boolean;
   messageId?: string;
   error?: string;
 }
 
+/** Returns the named environment variable, or throws if it isn't set. */
+function requireEnv(name: 'SENDGRID_API_KEY' | 'FROM_EMAIL'): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`${name} not configured`);
+  }
+  return value;
+}
+
 /**
- * Send email notification to business owner about new contact form submission
+ * Sends one email from the business sender address. Never throws: failures
+ * are logged and returned as `{ success: false }`.
  */
-export async function sendBusinessNotification(formData: EmailData): Promise<SendEmailResult> {
+async function send(
+  label: string,
+  message: Omit<MailDataRequired, 'from'>
+): Promise<SendEmailResult> {
   try {
-    if (!process.env.SENDGRID_API_KEY) {
-      throw new Error('SendGrid API key not configured');
-    }
-
-    if (!process.env.BUSINESS_EMAIL) {
-      throw new Error('Business email not configured');
-    }
-
-    const template = emailTemplates.businessNotification(formData);
-
-    const msg = {
-      to: process.env.BUSINESS_EMAIL,
-      from: {
-        email: getFromEmail(),
-        name: 'Tri-Valley Auto Detailing'
-      },
-      replyTo: formData.email,
-      subject: template.subject,
-      text: template.text,
-      html: template.html,
-    };
-
-    const response = await sgMail.send(msg);
-    
-    return {
-      success: true,
-      messageId: response[0].headers['x-message-id'] as string
-    };
-
+    requireEnv('SENDGRID_API_KEY');
+    const [response] = await sgMail.send({
+      ...message,
+      from: { email: requireEnv('FROM_EMAIL'), name: 'Tri-Valley Auto Detailing' },
+    } as MailDataRequired);
+    return { success: true, messageId: response.headers['x-message-id'] as string };
   } catch (error) {
-    console.error('Error sending business notification:', error);
+    console.error(`Error sending ${label}:`, error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Unknown error occurred'
+      error: error instanceof Error ? error.message : 'Unknown error occurred',
     };
   }
 }
 
-/**
- * Send confirmation email to customer
- */
-export async function sendCustomerConfirmation(formData: EmailData): Promise<SendEmailResult> {
-  try {
-    if (!process.env.SENDGRID_API_KEY) {
-      throw new Error('SendGrid API key not configured');
-    }
-
-    const template = emailTemplates.customerConfirmation(formData);
-
-    const msg = {
-      to: formData.email,
-      from: {
-        email: getFromEmail(),
-        name: 'Tri-Valley Auto Detailing'
-      },
-      subject: template.subject,
-      text: template.text,
-      html: template.html,
-    };
-
-    const response = await sgMail.send(msg);
-    
-    return {
-      success: true,
-      messageId: response[0].headers['x-message-id'] as string
-    };
-
-  } catch (error) {
-    console.error('Error sending customer confirmation:', error);
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Unknown error occurred'
-    };
+/** Emails the business owner the full submission, with reply-to set to the customer. */
+async function sendBusinessNotification(formData: EmailData): Promise<SendEmailResult> {
+  const to = process.env.BUSINESS_EMAIL;
+  if (!to) {
+    console.error('Error sending business notification: BUSINESS_EMAIL not configured');
+    return { success: false, error: 'BUSINESS_EMAIL not configured' };
   }
+  return send('business notification', {
+    to,
+    replyTo: formData.email,
+    ...emailTemplates.businessNotification(formData),
+  });
 }
 
-/**
- * Send both business notification and customer confirmation
- */
+/** Emails the customer a confirmation that their request was received. */
+function sendCustomerConfirmation(formData: EmailData): Promise<SendEmailResult> {
+  return send('customer confirmation', {
+    to: formData.email,
+    ...emailTemplates.customerConfirmation(formData),
+  });
+}
+
+/** Sends the business notification and customer confirmation in parallel. */
 export async function sendContactFormEmails(formData: EmailData): Promise<{
   businessEmail: SendEmailResult;
   customerEmail: SendEmailResult;
 }> {
-  // Send both emails in parallel for better performance
-  const [businessResult, customerResult] = await Promise.allSettled([
+  const [businessEmail, customerEmail] = await Promise.all([
     sendBusinessNotification(formData),
-    sendCustomerConfirmation(formData)
+    sendCustomerConfirmation(formData),
   ]);
-
-  return {
-    businessEmail: businessResult.status === 'fulfilled' ? businessResult.value : {
-      success: false,
-      error: businessResult.reason?.message || 'Failed to send business notification'
-    },
-    customerEmail: customerResult.status === 'fulfilled' ? customerResult.value : {
-      success: false,
-      error: customerResult.reason?.message || 'Failed to send customer confirmation'
-    }
-  };
+  return { businessEmail, customerEmail };
 }

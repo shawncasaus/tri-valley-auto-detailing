@@ -1,3 +1,6 @@
+/**
+ * Body copy wrapper with consistent size, color, width and paragraph spacing.
+ */
 type ParagraphBlockProps = {
   children: React.ReactNode;
 };

@@ -1,3 +1,6 @@
+/**
+ * About page mission statement copy.
+ */
 import SectionTitle from "./SectionTitle";
 import ParagraphBlock from "./ParagraphBlock";
 
